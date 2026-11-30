@@ -20,6 +20,7 @@ jobs:
         run: node scripts/update.mjs
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_OPEN_CLOUD_API_KEY }}
       - name: Save latest snapshot
         run: |
           git config user.name "github-actions[bot]"
