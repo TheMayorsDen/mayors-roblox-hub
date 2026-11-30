@@ -52,13 +52,32 @@ try {
 } catch (e) { errors.push(`Badge list unavailable: ${e.message}`); }
 
 let friends = [];
+let friendCount = null;
 if (config.trackFriends) {
   try {
-    const result = await getJson(`https://friends.roblox.com/v1/users/${user.id}/friends`);
-    friends = (result.data || []).slice(0, Number(config.maxFriends) || 25).map(f => ({
-      id: f.id, name: f.name, displayName: f.displayName, badgeCount: null
-    }));
-  } catch (e) { errors.push(`Friend list unavailable: ${e.message}`); }
+    const result = await getJson(`https://friends.roblox.com/v1/users/${user.id}/friends/count`);
+    friendCount = result.count ?? null;
+  } catch (e) { errors.push(`Friend count unavailable: ${e.message}`); }
+  errors.push("Friends leaderboard unavailable: Roblox now requires authentication for full friend lists.");
+}
+
+const games = [];
+for (const game of (config.games || [])) {
+  const entry = { name: game.name, creator: game.creator, placeId: game.placeId, universeId: game.universeId, url: game.url };
+  try {
+    const result = await getJson(`https://games.roblox.com/v1/games?universeIds=${game.universeId}`);
+    const details = result.data?.[0];
+    if (details) {
+      entry.stats = {
+        playing: details.playing ?? null,
+        visits: details.visits ?? null,
+        favorites: details.favoritedCount ?? null,
+        maxPlayers: details.maxPlayers ?? null,
+        updated: details.updated ?? null
+      };
+    } else errors.push(`Game stats unavailable for ${game.name}: no public game record returned.`);
+  } catch (e) { errors.push(`Game stats unavailable for ${game.name}: ${e.message}`); }
+  games.push(entry);
 }
 
 const oldBadgeIds = new Set((previous?.me?.badges || []).map(b => String(b.id)));
@@ -70,6 +89,8 @@ const snapshot = {
   source: "Roblox public endpoints",
   me: { ...profile, badges },
   friends,
+  friendCount,
+  games,
   milestones,
   changes: { newBadges: newBadges.map(({id,name})=>({id,name})), errors }
 };
