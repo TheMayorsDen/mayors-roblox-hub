@@ -3,6 +3,27 @@
   "trackFriends": true,
   "maxFriends": 25,
   "refreshMinutes": 30,
-  "milestones": [10, 25, 50, 100, 250, 500, 1000],
-  "games": []
+  "milestones": [
+    10,
+    25,
+    50,
+    100,
+    250,
+    500,
+    1000
+  ],
+  "games": [
+    {
+      "name": "Project: Escape Room [NEW MAP]",
+      "creator": "seriif",
+      "placeId": 17844293708,
+      "universeId": 6113928308,
+      "url": "https://www.roblox.com/games/17844293708/Project-Escape-Room",
+      "desiredStats": [
+        "badges",
+        "mapsEscaped",
+        "totalCompletions"
+      ]
+    }
+  ]
 }
