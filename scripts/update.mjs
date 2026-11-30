@@ -116,6 +116,32 @@ if (config.trackFriends) {
   errors.push("Friends leaderboard unavailable: Roblox now requires authentication for full friend lists.");
 }
 
+const trackedFriends = [];
+for (const friend of (config.trackedFriends || [])) {
+  try {
+    const found = await getJson("https://users.roblox.com/v1/usernames/users", {
+      method: "POST",
+      body: JSON.stringify({ usernames: [friend.username], excludeBannedUsers: false })
+    });
+    const match = found.data?.[0];
+    if (!match?.id) {
+      errors.push(`Tracked friend not found: ${friend.username}`);
+      continue;
+    }
+    const friendEntry = { id: match.id, name: match.name, displayName: match.displayName };
+    try {
+      const avatar = await getJson(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${match.id}&size=150x150&format=Png&isCircular=false`);
+      friendEntry.avatar = avatar.data?.[0]?.imageUrl || null;
+    } catch (e) { errors.push(`Friend avatar (${friend.username}): ${e.message}`); }
+    try {
+      const details = await getJson(`https://users.roblox.com/v1/users/${match.id}`);
+      friendEntry.description = details.description || "";
+      friendEntry.created = details.created || null;
+    } catch (e) { errors.push(`Friend profile (${friend.username}): ${e.message}`); }
+    trackedFriends.push(friendEntry);
+  } catch (e) { errors.push(`Tracked friend lookup (${friend.username}): ${e.message}`); }
+}
+
 const games = [];
 for (const game of (config.games || [])) {
   const entry = { name: game.name, creator: game.creator, placeId: game.placeId, universeId: game.universeId, url: game.url };
