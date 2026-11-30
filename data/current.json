@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T00:26:39.246Z",
+  "updatedAt": "2026-11-30T00:30:24.114Z",
   "source": "Roblox public endpoints and Open Cloud inventory",
   "me": {
     "id": 7618020270,
@@ -4702,6 +4702,16 @@
     ]
   },
   "friends": [],
+  "trackedFriends": [
+    {
+      "id": 7433960442,
+      "name": "Silverwolf569",
+      "displayName": "Silverwolf569",
+      "avatar": "https://tr.rbxcdn.com/30DAY-AvatarHeadshot-4461B8EE678F91284CE87CF98D34DE3C-Png/150/150/AvatarHeadshot/Png/noFilter",
+      "description": "",
+      "created": "2024-10-07T11:59:46.158Z"
+    }
+  ],
   "friendCount": 18,
   "games": [
     {
@@ -4711,11 +4721,16 @@
       "universeId": 6113928308,
       "url": "https://www.roblox.com/games/17844293708/Project-Escape-Room",
       "stats": {
-        "playing": 1117,
-        "visits": 97318837,
-        "favorites": 513929,
+        "playing": 1114,
+        "visits": 97319136,
+        "favorites": 513934,
         "maxPlayers": 15,
         "updated": "2026-11-11T00:07:36.928Z"
+      },
+      "progress": {
+        "earned": 8,
+        "total": 25,
+        "percent": 32
       }
     },
     {
@@ -4725,11 +4740,16 @@
       "universeId": 7720654467,
       "url": "https://www.roblox.com/games/73189007576537/Blockies",
       "stats": {
-        "playing": 1348,
-        "visits": 112180127,
-        "favorites": 292090,
+        "playing": 1355,
+        "visits": 112180462,
+        "favorites": 292091,
         "maxPlayers": 12,
         "updated": "2026-11-26T17:27:28.558Z"
+      },
+      "progress": {
+        "earned": 5,
+        "total": 14,
+        "percent": 36
       }
     },
     {
@@ -4739,11 +4759,16 @@
       "universeId": 2440500124,
       "url": "https://www.roblox.com/games/6516141723/DOORS",
       "stats": {
-        "playing": 21658,
-        "visits": 8066795874,
-        "favorites": 8423445,
+        "playing": 21354,
+        "visits": 8066803141,
+        "favorites": 8423456,
         "maxPlayers": 50,
         "updated": "2026-11-27T11:09:01.311Z"
+      },
+      "progress": {
+        "earned": 15,
+        "total": 145,
+        "percent": 10
       }
     },
     {
@@ -4753,11 +4778,16 @@
       "universeId": 7372152033,
       "url": "https://www.roblox.com/games/84956402848349/Realistic-Golf",
       "stats": {
-        "playing": 495,
-        "visits": 36603982,
+        "playing": 496,
+        "visits": 36604109,
         "favorites": 62918,
         "maxPlayers": 14,
         "updated": "2026-11-20T03:52:14.479Z"
+      },
+      "progress": {
+        "earned": 1,
+        "total": 4,
+        "percent": 25
       }
     }
   ],
