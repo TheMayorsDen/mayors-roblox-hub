@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T00:30:24.114Z",
+  "updatedAt": "2026-11-30T02:03:52.280Z",
   "source": "Roblox public endpoints and Open Cloud inventory",
   "me": {
     "id": 7618020270,
@@ -4721,9 +4721,9 @@
       "universeId": 6113928308,
       "url": "https://www.roblox.com/games/17844293708/Project-Escape-Room",
       "stats": {
-        "playing": 1114,
-        "visits": 97319136,
-        "favorites": 513934,
+        "playing": 1049,
+        "visits": 97327662,
+        "favorites": 513982,
         "maxPlayers": 15,
         "updated": "2026-11-11T00:07:36.928Z"
       },
@@ -4740,9 +4740,9 @@
       "universeId": 7720654467,
       "url": "https://www.roblox.com/games/73189007576537/Blockies",
       "stats": {
-        "playing": 1355,
-        "visits": 112180462,
-        "favorites": 292091,
+        "playing": 1354,
+        "visits": 112190362,
+        "favorites": 292114,
         "maxPlayers": 12,
         "updated": "2026-11-26T17:27:28.558Z"
       },
@@ -4759,9 +4759,9 @@
       "universeId": 2440500124,
       "url": "https://www.roblox.com/games/6516141723/DOORS",
       "stats": {
-        "playing": 21354,
-        "visits": 8066803141,
-        "favorites": 8423456,
+        "playing": 17753,
+        "visits": 8066966765,
+        "favorites": 8423660,
         "maxPlayers": 50,
         "updated": "2026-11-27T11:09:01.311Z"
       },
@@ -4778,9 +4778,9 @@
       "universeId": 7372152033,
       "url": "https://www.roblox.com/games/84956402848349/Realistic-Golf",
       "stats": {
-        "playing": 496,
-        "visits": 36604109,
-        "favorites": 62918,
+        "playing": 639,
+        "visits": 36607767,
+        "favorites": 62923,
         "maxPlayers": 14,
         "updated": "2026-11-20T03:52:14.479Z"
       },
