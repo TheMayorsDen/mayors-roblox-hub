@@ -158,6 +158,30 @@ for (const game of (config.games || [])) {
       };
     } else errors.push(`Game stats unavailable for ${game.name}: no public game record returned.`);
   } catch (e) { errors.push(`Game stats unavailable for ${game.name}: ${e.message}`); }
+
+  // Compare the player's owned badge inventory with the game's public badge catalogue.
+  try {
+    const gameBadgeIds = new Set();
+    let cursor = "";
+    for (let page = 0; page < 100; page++) {
+      const params = new URLSearchParams({ limit: "100", sortOrder: "Asc" });
+      if (cursor) params.set("cursor", cursor);
+      const result = await getJson(`https://badges.roblox.com/v1/universes/${game.universeId}/badges?${params}`);
+      for (const badge of (result.data || [])) {
+        if (badge.enabled !== false) gameBadgeIds.add(String(badge.id));
+      }
+      cursor = result.nextPageCursor || "";
+      if (!cursor) break;
+      if (page === 99) errors.push(`Badge catalogue for ${game.name} reached the 10,000-badge safety limit.`);
+    }
+    const earnedIds = new Set(badges.map(b => String(b.id)));
+    const earned = [...gameBadgeIds].filter(id => earnedIds.has(id)).length;
+    const total = gameBadgeIds.size;
+    entry.progress = { earned, total, percent: total ? Math.round(earned / total * 100) : 0 };
+  } catch (e) {
+    errors.push(`Game badge progress unavailable for ${game.name}: ${e.message}`);
+    entry.progress = null;
+  }
   games.push(entry);
 }
 
