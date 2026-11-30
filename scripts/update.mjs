@@ -37,11 +37,18 @@ try {
   const result = await getJson(`https://badges.roblox.com/v1/users/${user.id}/badges?limit=100&sortOrder=Desc`);
   badges = (result.data || []).map(b => ({
     id: b.id, name: b.name, description: b.description,
-    icon: b.iconImageId ? `https:// Roblox.com` : null,
+    icon: null,
     awardedAt: null
   }));
-  // Roblox badge list responses may not include award timestamps or icon URLs.
-  for (const b of badges) b.icon = null;
+  // Resolve badge artwork in one thumbnail request rather than one request per badge.
+  if (badges.length) {
+    try {
+      const ids = badges.map(b => b.id).join(",");
+      const icons = await getJson(`https://thumbnails.roblox.com/v1/badges/icons?badgeIds=${ids}&size=150x150&format=Png&isCircular=false`);
+      const byId = new Map((icons.data || []).map(item => [String(item.targetId), item.imageUrl]));
+      for (const badge of badges) badge.icon = byId.get(String(badge.id)) || null;
+    } catch (e) { errors.push(`Badge icons: ${e.message}`); }
+  }
 } catch (e) { errors.push(`Badge list unavailable: ${e.message}`); }
 
 let friends = [];
