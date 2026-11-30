@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171322">
+  <title>Mayor's Roblox Hub</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div><p class="eyebrow">THE MAYOR'S DEN</p><h1>Roblox Hub</h1><p class="sub">Your Roblox milestones, badges and crew progress.</p></div>
+      <div class="status" id="updated">Waiting for first sync</div>
+    </header>
+    <section class="profile panel">
+      <img id="avatar" alt="" src="https://www.roblox.com/favicon.ico">
+      <div class="profile-info"><h2 id="displayName">Your profile</h2><p id="username">@RobloxUsername</p><a id="profileLink" href="https://www.roblox.com/" target="_blank" rel="noreferrer">Open Roblox profile ↗</a></div>
+      <div class="stat"><strong id="badgeCount">—</strong><span>Badges tracked</span></div>
+      <div class="stat"><strong id="friendCount">—</strong><span>Friends tracked</span></div>
+    </section>
+    <section class="section"><div class="section-heading"><div><p class="eyebrow">COLLECTION</p><h2>Recent badges</h2></div></div><div class="badge-grid" id="badges"><div class="empty panel">Your badge collection will appear here after the first successful sync.</div></div></section>
+    <section class="section"><div class="section-heading"><div><p class="eyebrow">THE CREW</p><h2>Friends leaderboard</h2></div></div><div class="panel table-wrap"><table><thead><tr><th>Player</th><th>Badges</th><th>Profile</th></tr></thead><tbody id="friends"><tr><td colspan="3">Waiting for friend data…</td></tr></tbody></table></div></section>
+    <footer>Data is refreshed by GitHub Actions. Some Roblox information may be private or unavailable.</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
