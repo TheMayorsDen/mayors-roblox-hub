@@ -194,6 +194,7 @@ const snapshot = {
   source: openCloudKey ? "Roblox public endpoints and Open Cloud inventory" : "Roblox public endpoints",
   me: { ...profile, badges },
   friends,
+  trackedFriends,
   friendCount,
   games,
   milestones,
