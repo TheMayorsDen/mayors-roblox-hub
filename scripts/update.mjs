@@ -33,24 +33,79 @@ try {
 } catch (e) { errors.push(`Avatar: ${e.message}`); }
 
 let badges = [];
-try {
-  const result = await getJson(`https://badges.roblox.com/v1/users/${user.id}/badges?limit=100&sortOrder=Desc`);
-  badges = (result.data || []).map(b => ({
-    id: b.id, name: b.name, description: b.description,
-    icon: null,
-    awardedAt: null
-  }));
-  // Resolve badge artwork in one thumbnail request rather than one request per badge.
-  if (badges.length) {
-    try {
-      const ids = badges.map(b => b.id).join(",");
-      const icons = await getJson(`https://thumbnails.roblox.com/v1/badges/icons?badgeIds=${ids}&size=150x150&format=Png&isCircular=false`);
-      const byId = new Map((icons.data || []).map(item => [String(item.targetId), item.imageUrl]));
-      for (const badge of badges) badge.icon = byId.get(String(badge.id)) || null;
-    } catch (e) { errors.push(`Badge icons: ${e.message}`); }
-  }
-} catch (e) { errors.push(`Badge list unavailable: ${e.message}`); }
+const openCloudKey = process.env.ROBLOX_OPEN_CLOUD_API_KEY;
+if (openCloudKey) {
+  try {
+    const inventoryItems = [];
+    let pageToken = "";
+    // Roblox returns inventory pages; keep the filter identical on every page.
+    for (let page = 0; page < 100; page++) {
+      const params = new URLSearchParams({ filter: "badges=true", maxPageSize: "100" });
+      if (pageToken) params.set("pageToken", pageToken);
+      const result = await getJson(`https://apis.roblox.com/cloud/v2/users/${user.id}/inventory-items?${params}`, {
+        headers: { "x-api-key": openCloudKey }
+      });
+      const items = result.inventoryItems || [];
+      inventoryItems.push(...items);
+      pageToken = result.nextPageToken || "";
+      if (!pageToken || !items.length) break;
+      if (page === 99) errors.push("Badge inventory reached the 10,000-item safety limit.");
+    }
 
+    const badgeRows = inventoryItems
+      .map(item => ({
+        id: item.badgeDetails?.badgeId || item.badgeDetails?.id || item.badgeId || null,
+        awardedAt: item.addTime || item.badgeDetails?.addTime || null
+      }))
+      .filter(item => item.id != null);
+
+    // Resolve badge names/descriptions with a small concurrency limit.
+    let cursor = 0;
+    const workers = Array.from({ length: Math.min(8, badgeRows.length) }, async () => {
+      while (cursor < badgeRows.length) {
+        const index = cursor++;
+        const badge = badgeRows[index];
+        try {
+          const details = await getJson(`https://badges.roblox.com/v1/badges/${badge.id}`);
+          badge.name = details.name || `Roblox badge #${badge.id}`;
+          badge.description = details.description || "";
+        } catch {
+          badge.name = `Roblox badge #${badge.id}`;
+          badge.description = "";
+        }
+      }
+    });
+    await Promise.all(workers);
+    badges = badgeRows.map(b => ({
+      id: String(b.id),
+      name: b.name,
+      description: b.description,
+      icon: null,
+      awardedAt: b.awardedAt
+    }));
+
+    // Resolve badge artwork in batches of 100.
+    for (let i = 0; i < badges.length; i += 100) {
+      const batch = badges.slice(i, i + 100);
+      try {
+        const ids = batch.map(b => b.id).join(",");
+        const icons = await getJson(`https://thumbnails.roblox.com/v1/badges/icons?badgeIds=${ids}&size=150x150&format=Png&isCircular=false`);
+        const byId = new Map((icons.data || []).map(item => [String(item.targetId), item.imageUrl]));
+        for (const badge of batch) badge.icon = byId.get(String(badge.id)) || null;
+      } catch (e) { errors.push(`Badge icons: ${e.message}`); }
+    }
+  } catch (e) {
+    errors.push(`Open Cloud badge inventory unavailable: ${e.message}`);
+  }
+} else {
+  try {
+    const result = await getJson(`https://badges.roblox.com/v1/users/${user.id}/badges?limit=100&sortOrder=Desc`);
+    badges = (result.data || []).map(b => ({
+      id: b.id, name: b.name, description: b.description,
+      icon: null, awardedAt: null
+    }));
+  } catch (e) { errors.push(`Badge list unavailable: ${e.message}`); }
+}
 let friends = [];
 let friendCount = null;
 if (config.trackFriends) {
@@ -86,7 +141,7 @@ const oldMilestones = previous?.milestones || [];
 const milestones = [...new Set([...oldMilestones, ...config.milestones.filter(n => badges.length >= n)])].sort((a,b)=>a-b);
 const snapshot = {
   updatedAt: new Date().toISOString(),
-  source: "Roblox public endpoints",
+  source: openCloudKey ? "Roblox public endpoints and Open Cloud inventory" : "Roblox public endpoints",
   me: { ...profile, badges },
   friends,
   friendCount,
