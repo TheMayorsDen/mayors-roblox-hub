@@ -238,7 +238,7 @@ if (forumWebhook) {
     `[Open the full Roblox hub](https://themayorsden.github.io/mayors-roblox-hub/)`,
     "",
     "_Progress currently measures badges earned against each game's enabled public badges; it does not yet represent rooms, stages, wins or course completions._"
-  ].join("\\n").slice(0, 1950);
+  ].join("\n").slice(0, 1950);
 
   const apiBase = forumWebhook.replace(/\\/$/, "");
   const request = async (url, method, payload) => {
@@ -259,7 +259,7 @@ if (forumWebhook) {
     try {
       await request(editUrl, "PATCH", { content });
       forumState.updatedAt = snapshot.updatedAt;
-      await fs.writeFile(statePath, JSON.stringify(forumState, null, 2) + "\\n");
+      await fs.writeFile(statePath, JSON.stringify(forumState, null, 2) + "\n");
       console.log(`Updated existing Discord forum post in thread ${forumState.threadId}.`);
     } catch (e) {
       if (!String(e.message).includes("HTTP 404")) throw e;
