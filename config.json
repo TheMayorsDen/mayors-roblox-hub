@@ -1,0 +1,8 @@
+{
+  "robloxUsername": "ADD_ROBLOX_USERNAME",
+  "trackFriends": true,
+  "maxFriends": 25,
+  "refreshMinutes": 30,
+  "milestones": [10, 25, 50, 100, 250, 500, 1000],
+  "games": []
+}
