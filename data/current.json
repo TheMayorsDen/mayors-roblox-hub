@@ -1,8 +1,22 @@
 {
-  "updatedAt": null,
-  "source": "Awaiting first GitHub Actions sync",
-  "me": { "id": null, "name": "TheMayorsDen", "displayName": "TheMayorsDen", "avatar": null, "badges": [] },
+  "updatedAt": "2026-11-30T00:06:25.048Z",
+  "source": "Roblox public endpoints",
+  "me": {
+    "id": 7618020270,
+    "name": "TheMayorsDen",
+    "displayName": "TheMayorsDen",
+    "description": "",
+    "created": "2024-11-24T09:35:39.078Z",
+    "avatar": "https://tr.rbxcdn.com/30DAY-AvatarHeadshot-04E9E00D9777027581DAB7EEA1942AC3-Png/150/150/AvatarHeadshot/Png/noFilter",
+    "badges": []
+  },
   "friends": [],
   "milestones": [],
-  "changes": { "newBadges": [], "errors": [] }
+  "changes": {
+    "newBadges": [],
+    "errors": [
+      "Badge list unavailable: HTTP 401 from badges.roblox.com",
+      "Friend list unavailable: HTTP 403 from friends.roblox.com"
+    ]
+  }
 }
