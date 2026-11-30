@@ -210,5 +210,77 @@ if (webhook && newBadges.length) {
   const response = await fetch(webhook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
   if (!response.ok) console.error(`Discord webhook returned HTTP ${response.status}`);
 }
+
+const forumWebhook = process.env.DISCORD_FORUM_WEBHOOK_URL;
+if (forumWebhook) {
+  const statePath = `${dataDir}/discord-forum.json`;
+  let forumState = null;
+  try { forumState = JSON.parse(await fs.readFile(statePath, "utf8")); } catch {}
+
+  const lines = games.map(game => {
+    const progress = game.progress;
+    const value = progress
+      ? `**${progress.earned}/${progress.total} badges** (${progress.percent}%)`
+      : "Badge progress currently unavailable";
+    return `• [${game.name}](${game.url}) — ${value}`;
+  });
+  const updated = new Date(snapshot.updatedAt);
+  const timestamp = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/London", dateStyle: "medium", timeStyle: "short"
+  }).format(updated);
+  const content = [
+    "🎮 **Saturday Gaming Tracker**",
+    "Your group's regular multiplayer games, with the latest progress currently available from Roblox.",
+    "",
+    ...lines,
+    "",
+    `**Last refreshed:** ${timestamp} (UK time)`,
+    `[Open the full Roblox hub](https://themayorsden.github.io/mayors-roblox-hub/)`,
+    "",
+    "_Progress currently measures badges earned against each game's enabled public badges; it does not yet represent rooms, stages, wins or course completions._"
+  ].join("\\n").slice(0, 1950);
+
+  const apiBase = forumWebhook.replace(/\\/$/, "");
+  const request = async (url, method, payload) => {
+    const response = await fetch(url, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const raw = await response.text();
+    let body = {};
+    try { body = raw ? JSON.parse(raw) : {}; } catch {}
+    if (!response.ok) throw new Error(`Discord forum API HTTP ${response.status}: ${raw.slice(0, 500)}`);
+    return body;
+  };
+
+  if (forumState?.threadId && forumState?.messageId) {
+    const editUrl = `${apiBase}/messages/${forumState.messageId}?thread_id=${forumState.threadId}`;
+    try {
+      await request(editUrl, "PATCH", { content });
+      forumState.updatedAt = snapshot.updatedAt;
+      await fs.writeFile(statePath, JSON.stringify(forumState, null, 2) + "\\n");
+      console.log(`Updated existing Discord forum post in thread ${forumState.threadId}.`);
+    } catch (e) {
+      if (!String(e.message).includes("HTTP 404")) throw e;
+      console.log("Saved Discord forum post was not found; creating a replacement post.");
+      forumState = null;
+    }
+  }
+
+  if (!forumState?.threadId || !forumState?.messageId) {
+    const created = await request(`${apiBase}?wait=true`, "POST", {
+      thread_name: "Saturday Gaming Tracker",
+      content
+    });
+    const threadId = created.channel_id;
+    const messageId = created.id;
+    if (!threadId || !messageId) throw new Error("Discord did not return the new forum thread/message IDs.");
+    forumState = { threadId, messageId, updatedAt: snapshot.updatedAt };
+    await fs.writeFile(statePath, JSON.stringify(forumState, null, 2) + "\\n");
+    console.log(`Created Discord forum post in thread ${threadId}.`);
+  }
+}
+
 console.log(`Synced ${profile.name}: ${badges.length} badges, ${friends.length} friends; ${errors.length} warning(s).`);
 if (errors.length) console.log(errors.join("\n"));
