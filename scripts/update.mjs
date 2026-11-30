@@ -240,7 +240,7 @@ if (forumWebhook) {
     "_Progress currently measures badges earned against each game's enabled public badges; it does not yet represent rooms, stages, wins or course completions._"
   ].join("\n").slice(0, 1950);
 
-  const apiBase = forumWebhook.replace(/\\/$/, "");
+  const apiBase = forumWebhook.replace(/\/$/, "");
   const request = async (url, method, payload) => {
     const response = await fetch(url, {
       method,
